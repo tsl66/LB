@@ -1,0 +1,1869 @@
+<!doctype html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图书管理系统 - 读者中心</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+    }
+
+    .reader-layout {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* 顶部栏 */
+    .top-bar {
+      background: linear-gradient(90deg, #ffffff 0%, #f8f9fa 100%);
+      padding: 16px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-icon i {
+      width: 24px;
+      height: 24px;
+      color: white;
+    }
+
+    .system-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .top-welcome {
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .top-welcome strong {
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .top-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      color: #6b7280;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-btn:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .top-btn i {
+      width: 16px;
+      height: 16px;
+    }
+
+    .logout-btn {
+      color: #ef4444 !important;
+    }
+
+    .logout-btn:hover {
+      background: #fee2e2 !important;
+      color: #dc2626 !important;
+    }
+
+    /* 主内容区 */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 24px;
+    }
+
+    .content-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    /* 欢迎语 */
+    .welcome-section {
+      padding: 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .welcome-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .welcome-subtitle {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    /* 标签页 */
+    .tab-nav {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 24px;
+      background: #fafbfc;
+    }
+
+    .tab-item {
+      padding: 14px 18px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7280;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-item i {
+      width: 16px;
+      height: 16px;
+    }
+
+    .tab-item:hover {
+      color: #374151;
+    }
+
+    .tab-item.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    /* 标签页内容 */
+    .tab-content {
+      display: none;
+      padding: 24px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* 公告列表 */
+    .announces-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .announce-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .announce-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border-color: #667eea;
+      transform: translateY(-2px);
+    }
+
+    .announce-card.top {
+      background: linear-gradient(135deg, #fef3c7 0%, #fef08a 100%);
+      border-color: #fcd34d;
+    }
+
+    .announce-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .announce-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+      flex: 1;
+      margin-right: 12px;
+    }
+
+    .announce-badges {
+      display: flex;
+      gap: 6px;
+    }
+
+    .announce-badge {
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-top {
+      background: #fbbf24;
+      color: #92400e;
+    }
+
+    .badge-new {
+      background: #ef4444;
+      color: white;
+    }
+
+    .announce-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .announce-content {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: #9ca3af;
+    }
+
+    .empty-state i {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 16px;
+      opacity: 0.3;
+    }
+
+    /* 借阅记录表格 */
+    .borrows-container {
+      overflow-x: auto;
+    }
+
+    .overdue-alert {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #dc2626;
+      font-size: 13px;
+    }
+
+    .overdue-alert i {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .borrow-filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border: 1px solid #e5e7eb;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s ease;
+      color: #6b7280;
+    }
+
+    .filter-btn:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .filter-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: #f9fafb;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      border-bottom: 1px solid #e5e7eb;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    tr:hover {
+      background: #fafbfc;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-borrowing {
+      background: #dbeafe;
+      color: #0369a1;
+    }
+
+    .status-returned {
+      background: #d1d5db;
+      color: #4b5563;
+    }
+
+    .status-overdue {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .row-overdue {
+      background: #fffbeb !important;
+    }
+
+    .overdue-warning {
+      color: #dc2626;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* 个人信息卡片 */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .info-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .info-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .info-sub {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    /* 统计卡片 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .stat-card.accent {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .stat-card.accent .stat-label {
+      color: rgba(255,255,255,0.8);
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .stat-card.accent .stat-value {
+      color: white;
+    }
+
+    .stat-unit {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .stat-card.accent .stat-unit {
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* 模态框 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px rgba(0,0,0,0.15);
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { 
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #9ca3af;
+      transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+      color: #374151;
+    }
+
+    .modal-close i {
+      width: 20px;
+      height: 20px;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 13px;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 120px;
+      line-height: 1.5;
+    }
+
+    .password-strength {
+      margin-top: 6px;
+      font-size: 12px;
+    }
+
+    .strength-weak {
+      color: #ef4444;
+    }
+
+    .strength-medium {
+      color: #f59e0b;
+    }
+
+    .strength-strong {
+      color: #10b981;
+    }
+
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:disabled {
+      background: #d1d5db;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #6b7280;
+      border: 1px solid #e5e7eb;
+    }
+
+    .btn-secondary:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+
+    .btn i {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* 加载态 */
+    .loading-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #f3f4f6;
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 底部 */
+    .footer {
+      background: white;
+      border-top: 1px solid #e5e7eb;
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 12px;
+      }
+
+      .welcome-section {
+        padding: 16px;
+      }
+
+      .welcome-title {
+        font-size: 18px;
+      }
+
+      .tab-nav {
+        padding: 0 12px;
+        overflow-x: auto;
+      }
+
+      .tab-item {
+        padding: 12px 12px;
+        font-size: 12px;
+      }
+
+      .tab-content {
+        padding: 16px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 8px 12px;
+      }
+
+      .modal {
+        width: 95%;
+      }
+
+      .top-right {
+        gap: 8px;
+      }
+    }
+
+    .return-book-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .return-book-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border-color: #667eea;
+    }
+
+    .return-book-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .return-book-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .return-book-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 12px;
+    }
+
+    .return-book-info {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .return-info-item {
+      background: #f9fafb;
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    .return-info-label {
+      color: #9ca3af;
+      margin-bottom: 2px;
+    }
+
+    .return-info-value {
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .return-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .return-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .return-btn i {
+      width: 14px;
+      height: 14px;
+    }
+
+    .return-btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .return-btn-primary:hover {
+      background: #5568d3;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .return-btn-secondary {
+      background: #f3f4f6;
+      color: #6b7280;
+      border: 1px solid #e5e7eb;
+    }
+
+    .return-btn-secondary:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+
+    .return-status-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .return-status-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .return-status-success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9ca3af;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body>
+  <div class="reader-layout">
+   <!-- 顶部栏 -->
+   <div class="top-bar">
+    <div class="top-left">
+     <div class="logo-icon">
+      <i data-lucide="library"></i>
+     </div>
+     <div class="system-title" id="systemTitle">
+      图书管理系统
+     </div>
+    </div>
+    <div class="top-welcome">
+     欢迎，<strong id="readerName">张三</strong>
+    </div>
+    <div class="top-right">
+     <div class="top-actions">
+      <button class="top-btn" id="changePwdBtn"> <i data-lucide="key"></i> <span>修改密码</span> </button> <button class="top-btn logout-btn" id="logoutBtn"> <i data-lucide="log-out"></i> <span>退出</span> </button>
+     </div>
+    </div>
+   </div><!-- 主内容区 -->
+   <div class="main-content">
+    <div class="content-wrapper">
+     <!-- 欢迎语 -->
+     <div class="welcome-section">
+      <div class="welcome-title">
+       你好，欢迎回来 👋
+      </div>
+      <div class="welcome-subtitle">
+       这是你的个人借阅中心，可以查看公告、管理借阅信息
+      </div>
+     </div><!-- 标签页导航 -->
+     <div class="tab-nav">
+      <button class="tab-item active" data-tab="announces"> <i data-lucide="bell"></i> 馆内公告 </button> <button class="tab-item" data-tab="borrows"> <i data-lucide="book-open"></i> 我的借阅 </button> <button class="tab-item" data-tab="return"> <i data-lucide="box"></i> 自助归还 </button> <button class="tab-item" data-tab="profile"> <i data-lucide="user"></i> 个人信息 </button>
+     </div><!-- 公告标签页 -->
+     <div class="tab-content active" id="announcesTab">
+      <div class="announces-list" id="announcesList">
+       <!-- 动态生成 -->
+      </div>
+      <div class="empty-state" id="announcesEmpty" style="display: none;">
+       <i data-lucide="inbox"></i>
+       <p>暂无公告</p>
+      </div>
+     </div><!-- 借阅标签页 -->
+     <div class="tab-content" id="borrowsTab">
+      <div id="overdueAlert" class="overdue-alert" style="display: none;">
+       <i data-lucide="alert-triangle"></i> <span>您有 <strong id="overdueCount">0</strong> 条记录逾期未还，请尽快归还以避免罚款！</span>
+      </div>
+      <div class="borrow-filters">
+       <button class="filter-btn active" data-filter="all">全部</button> <button class="filter-btn" data-filter="borrowing">借阅中</button> <button class="filter-btn" data-filter="returned">历史记录</button>
+      </div>
+      <div class="borrows-container">
+       <table id="borrowsTable">
+        <thead>
+         <tr>
+          <th>图书名称</th>
+          <th>作者</th>
+          <th>借书时间</th>
+          <th>应还时间</th>
+          <th>归还时间</th>
+          <th>状态</th>
+         </tr>
+        </thead>
+        <tbody id="borrowsTableBody">
+         <!-- 动态生成 -->
+        </tbody>
+       </table>
+      </div>
+      <div class="empty-state" id="borrowsEmpty" style="display: none;">
+       <i data-lucide="inbox"></i>
+       <p>暂无借阅记录</p>
+      </div>
+     </div><!-- 自助归还标签页 -->
+     <div class="tab-content" id="returnTab">
+      <div style="background: #f0f4ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+       <div style="display: flex; align-items: flex-start; gap: 12px;"><i data-lucide="info" style="width: 20px; height: 20px; color: #3b82f6; flex-shrink: 0; margin-top: 2px;"></i>
+        <div>
+         <div style="font-weight: 600; color: #1f2937; margin-bottom: 4px;">
+          📖 自助归还说明
+         </div>
+         <div style="font-size: 13px; color: #374151; line-height: 1.6;" id="returnInstructions">
+          请在指定时间将图书放入自助归还柜，系统将自动处理归还手续。归还成功后会收到短信通知。
+         </div>
+        </div>
+       </div>
+      </div>
+      <div style="margin-bottom: 20px;">
+       <h3 style="font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 12px;">可归还图书</h3>
+       <div id="returnableBooks" class="announces-list"><!-- 动态生成 -->
+       </div>
+       <div class="empty-state" id="returnEmpty" style="display: none;">
+        <i data-lucide="inbox"></i>
+        <p>暂无可归还的图书</p>
+       </div>
+      </div>
+      <div id="returnHistory" style="display: none;">
+       <h3 style="font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 12px;">最近归还记录</h3>
+       <div class="borrows-container">
+        <table id="returnHistoryTable" style="display: none;">
+         <thead>
+          <tr>
+           <th>图书名称</th>
+           <th>作者</th>
+           <th>归还时间</th>
+           <th>处理状态</th>
+          </tr>
+         </thead>
+         <tbody id="returnHistoryBody">
+         </tbody>
+        </table>
+       </div>
+      </div>
+     </div><!-- 个人信息标签页 -->
+     <div class="tab-content" id="profileTab">
+      <!-- 基本信息卡片 -->
+      <div class="info-grid">
+       <div class="info-card">
+        <div class="info-label">
+         借书卡号
+        </div>
+        <div class="info-value" id="profileCardId">
+         R001
+        </div>
+       </div>
+       <div class="info-card">
+        <div class="info-label">
+         姓名
+        </div>
+        <div class="info-value" id="profileName">
+         张三
+        </div>
+       </div>
+       <div class="info-card">
+        <div class="info-label">
+         性别
+        </div>
+        <div class="info-value" id="profileGender">
+         男
+        </div>
+       </div>
+       <div class="info-card">
+        <div class="info-label">
+         院系
+        </div>
+        <div class="info-value" id="profileDept">
+         计算机学院
+        </div>
+        <div class="info-sub" id="profileGrade">
+         2023级
+        </div>
+       </div>
+      </div><!-- 统计数据 -->
+      <h3 style="font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 12px;">借阅统计</h3>
+      <div class="stats-grid">
+       <div class="stat-card accent">
+        <div class="stat-label">
+         累计借书
+        </div>
+        <div class="stat-value" id="statTotalBorrow">
+         12
+        </div>
+        <div class="stat-unit">
+         本
+        </div>
+       </div>
+       <div class="stat-card">
+        <div class="stat-label">
+         当前借书
+        </div>
+        <div class="stat-value" id="statCurrentBorrow">
+         2
+        </div>
+        <div class="stat-unit">
+         本
+        </div>
+       </div>
+       <div class="stat-card">
+        <div class="stat-label">
+         逾期次数
+        </div>
+        <div class="stat-value" id="statOverdueCount">
+         0
+        </div>
+        <div class="stat-unit">
+         次
+        </div>
+       </div>
+       <div class="stat-card">
+        <div class="stat-label">
+         未缴罚金
+        </div>
+        <div class="stat-value" id="statPenalty">
+         ¥0.00
+        </div>
+        <div class="stat-unit"></div>
+       </div>
+      </div><!-- 证件状态 -->
+      <h3 style="font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 12px;">证件信息</h3>
+      <div class="info-card">
+       <div class="info-label">
+        证件状态
+       </div>
+       <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+        <div class="status-badge status-borrowing" id="cardStatusBadge">
+         正常
+        </div><span style="font-size: 12px; color: #9ca3af;" id="cardStatusDesc">可正常借阅</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- 底部 -->
+   <div class="footer">
+    © 2024 智慧图书馆管理系统 | 读者服务中心
+   </div>
+  </div>
+  <script>
+    // Element SDK 配置
+    const defaultConfig = {
+      reader_name: '张三',
+      system_title: '图书管理系统'
+    };
+
+    let config = { ...defaultConfig };
+
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (newConfig) => {
+        config = { ...config, ...newConfig };
+        document.getElementById('readerName').textContent = config.reader_name || defaultConfig.reader_name;
+        document.getElementById('systemTitle').textContent = config.system_title || defaultConfig.system_title;
+        document.getElementById('returnInstructions').textContent = config.return_instructions || '请在指定时间将图书放入自助归还柜，系统将自动处理归还手续。归还成功后会收到短信通知。';
+      },
+      mapToCapabilities: () => ({
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: () => new Map([
+        ['reader_name', config.reader_name || defaultConfig.reader_name],
+        ['system_title', config.system_title || defaultConfig.system_title],
+        ['return_instructions', config.return_instructions || '请在指定时间将图书放入自助归还柜，系统将自动处理归还手续。归还成功后会收到短信通知。']
+      ])
+    });
+
+    // Data SDK 初始化
+    let announcements = [];
+    let borrowRecords = [];
+
+    window.dataSdk.init({
+      onDataChanged(data) {
+        // 数据更新时刷新界面
+      }
+    });
+
+    // ========== 示例数据 ==========
+    const currentReader = {
+      reader_id: 'R001',
+      reader_name: '张三',
+      gender: '男',
+      department: '计算机学院',
+      grade: '2023级',
+      card_status: 'normal',
+      total_borrowed: 12,
+      current_borrowed: 2,
+      overdue_count: 0,
+      total_penalty: 0
+    };
+
+    announcements = [
+      {
+        announce_id: 'A001',
+        announce_title: '图书馆系统维护通知',
+        announce_content: '系统将于明天 22:00-23:00 进行维护升级，期间无法使用。请各位读者避开这个时间段使用系统。感谢您的配合！',
+        start_time: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+        end_time: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        is_top: true,
+        publisher: '李明',
+        created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
+      },
+      {
+        announce_id: 'A002',
+        announce_title: '新书上架通知',
+        announce_content: '本月新到《AI时代的机器学习》《Python高效开发指南》等 15 本新书，现已上架，欢迎各位读者借阅！',
+        start_time: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+        end_time: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        is_top: false,
+        publisher: '李明',
+        created_at: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
+      },
+      {
+        announce_id: 'A003',
+        announce_title: '借阅规则变更说明',
+        announce_content: '为提高图书利用效率，本月起图书最多可续借 2 次。具体规则详见个人中心的"帮助中心"。',
+        start_time: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+        end_time: new Date(Date.now() + 25 * 24 * 60 * 60 * 1000).toISOString(),
+        is_top: false,
+        publisher: '管理员',
+        created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
+      }
+    ];
+
+    borrowRecords = [
+      {
+        borrow_id: 'B001',
+        title: 'Python编程从入门到精通',
+        author: '李明',
+        borrow_date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+        return_date: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString(),
+        actual_return_date: '',
+        borrow_status: 'borrowing',
+        return_type: 'normal',
+        penalty_fee: 0,
+        return_status: 'pending'
+      },
+      {
+        borrow_id: 'B002',
+        title: '深入浅出数据结构',
+        author: '王芳',
+        borrow_date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+        return_date: new Date(Date.now() + 25 * 24 * 60 * 60 * 1000).toISOString(),
+        actual_return_date: '',
+        borrow_status: 'borrowing',
+        return_type: 'normal',
+        penalty_fee: 0,
+        return_status: 'pending'
+      },
+      {
+        borrow_id: 'B003',
+        title: '活着',
+        author: '余华',
+        borrow_date: new Date(Date.now() - 35 * 24 * 60 * 60 * 1000).toISOString(),
+        return_date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+        actual_return_date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+        borrow_status: 'returned',
+        return_type: 'normal',
+        penalty_fee: 0,
+        return_status: 'success'
+      },
+      {
+        borrow_id: 'B004',
+        title: 'C++高级编程',
+        author: '侯捷',
+        borrow_date: new Date(Date.now() - 40 * 24 * 60 * 60 * 1000).toISOString(),
+        return_date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+        actual_return_date: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(),
+        borrow_status: 'returned',
+        return_type: 'normal',
+        penalty_fee: 0,
+        return_status: 'success'
+      }
+    ];
+
+    // 初始化页面数据
+    function initPage() {
+      // 更新个人信息
+      document.getElementById('readerName').textContent = currentReader.reader_name;
+      document.getElementById('profileCardId').textContent = currentReader.reader_id;
+      document.getElementById('profileName').textContent = currentReader.reader_name;
+      document.getElementById('profileGender').textContent = currentReader.gender;
+      document.getElementById('profileDept').textContent = currentReader.department;
+      document.getElementById('profileGrade').textContent = currentReader.grade;
+
+      // 更新统计数据
+      document.getElementById('statTotalBorrow').textContent = currentReader.total_borrowed;
+      document.getElementById('statCurrentBorrow').textContent = currentReader.current_borrowed;
+      document.getElementById('statOverdueCount').textContent = currentReader.overdue_count;
+      document.getElementById('statPenalty').textContent = '¥' + currentReader.total_penalty.toFixed(2);
+
+      // 更新证件状态
+      const statusMap = {
+        normal: { badge: 'status-borrowing', text: '可正常借阅' },
+        lost: { badge: 'status-overdue', text: '卡证已挂失，无法借阅' },
+        frozen: { badge: 'status-overdue', text: '卡证已冻结，无法借阅' },
+        cancelled: { badge: 'status-overdue', text: '卡证已注销' },
+        debt: { badge: 'status-overdue', text: '存在欠费，无法借阅' }
+      };
+      const status = statusMap[currentReader.card_status] || statusMap.normal;
+      document.getElementById('cardStatusBadge').textContent = currentReader.card_status === 'normal' ? '正常' : '异常';
+      document.getElementById('cardStatusBadge').className = 'status-badge ' + status.badge;
+      document.getElementById('cardStatusDesc').textContent = status.text;
+
+      // 渲染公告列表
+      renderAnnouncements();
+
+      // 渲染借阅记录
+      renderBorrows();
+    }
+
+    function renderAnnouncements() {
+      const list = document.getElementById('announcesList');
+      list.innerHTML = '';
+
+      if (announcements.length === 0) {
+        document.getElementById('announcesEmpty').style.display = 'block';
+        return;
+      }
+
+      document.getElementById('announcesEmpty').style.display = 'none';
+
+      // 按发布时间倒序并按置顶优先
+      const sorted = announcements.sort((a, b) => {
+        if (a.is_top && !b.is_top) return -1;
+        if (!a.is_top && b.is_top) return 1;
+        return new Date(b.start_time) - new Date(a.start_time);
+      });
+
+      sorted.forEach(announce => {
+        const card = document.createElement('div');
+        card.className = 'announce-card' + (announce.is_top ? ' top' : '');
+        
+        const timeDiff = new Date() - new Date(announce.start_time);
+        const isNew = timeDiff < 3 * 24 * 60 * 60 * 1000; // 3天内为新
+
+        card.innerHTML = `
+          <div class="announce-card-header">
+            <div class="announce-title">${announce.announce_title}</div>
+            <div class="announce-badges">
+              ${announce.is_top ? '<span class="announce-badge badge-top">置顶</span>' : ''}
+              ${isNew ? '<span class="announce-badge badge-new">新</span>' : ''}
+            </div>
+          </div>
+          <div class="announce-meta">
+            <span>📅 ${new Date(announce.start_time).toLocaleDateString('zh-CN')}</span>
+            <span>👤 ${announce.publisher}</span>
+          </div>
+          <div class="announce-content">${announce.announce_content}</div>
+        `;
+
+        card.addEventListener('click', () => showAnnounceDetail(announce));
+        list.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderReturnBooks() {
+      const container = document.getElementById('returnableBooks');
+      const historyTable = document.getElementById('returnHistoryTable');
+      const historyBody = document.getElementById('returnHistoryBody');
+      const returnEmpty = document.getElementById('returnEmpty');
+      const returnHistory = document.getElementById('returnHistory');
+
+      container.innerHTML = '';
+
+      // 获取可归还的图书（借阅中的）
+      const returnableList = borrowRecords.filter(r => r.borrow_status === 'borrowing');
+      const returnedList = borrowRecords.filter(r => r.borrow_status === 'returned');
+
+      if (returnableList.length === 0) {
+        returnEmpty.style.display = 'block';
+      } else {
+        returnEmpty.style.display = 'none';
+        returnableList.forEach(record => {
+          const daysLeft = Math.floor((new Date(record.return_date) - new Date()) / (24 * 60 * 60 * 1000));
+          const isOverdue = daysLeft < 0;
+
+          const card = document.createElement('div');
+          card.className = 'return-book-card';
+          
+          card.innerHTML = `
+            <div class="return-book-header">
+              <div class="return-book-title">${record.title}</div>
+              <span class="return-status-tag return-status-${record.return_status}">${record.return_status === 'pending' ? '待处理' : '已处理'}</span>
+            </div>
+            <div class="return-book-meta">
+              <span>✍️ ${record.author}</span>
+              <span>📅 借书：${new Date(record.borrow_date).toLocaleDateString('zh-CN')}</span>
+            </div>
+            <div class="return-book-info">
+              <div class="return-info-item">
+                <div class="return-info-label">应还日期</div>
+                <div class="return-info-value">${new Date(record.return_date).toLocaleDateString('zh-CN')}</div>
+              </div>
+              <div class="return-info-item">
+                <div class="return-info-label">${isOverdue ? '逾期天数' : '剩余天数'}</div>
+                <div class="return-info-value" style="color: ${isOverdue ? '#ef4444' : '#10b981'}">${isOverdue ? Math.abs(daysLeft) + ' 天' : daysLeft + ' 天'}</div>
+              </div>
+            </div>
+            <div class="return-actions">
+              <button class="return-btn return-btn-primary" onclick="submitReturn('${record.borrow_id}', '${record.title}')">
+                <i data-lucide="check"></i> 确认归还
+              </button>
+              <button class="return-btn return-btn-secondary" onclick="queryStatus('${record.borrow_id}')">
+                <i data-lucide="search"></i> 查询
+              </button>
+            </div>
+          `;
+
+          container.appendChild(card);
+        });
+      }
+
+      // 显示归还记录
+      if (returnedList.length > 0) {
+        returnHistory.style.display = 'block';
+        historyTable.style.display = 'table';
+        historyBody.innerHTML = '';
+
+        returnedList.forEach(record => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${record.title}</td>
+            <td>${record.author}</td>
+            <td>${new Date(record.actual_return_date).toLocaleDateString('zh-CN')}</td>
+            <td><span class="return-status-tag return-status-success">已完成</span></td>
+          `;
+          historyBody.appendChild(tr);
+        });
+      } else {
+        returnHistory.style.display = 'none';
+      }
+
+      lucide.createIcons();
+    }
+
+    window.submitReturn = function(borrowId, title) {
+      const record = borrowRecords.find(r => r.borrow_id === borrowId);
+      if (!record) return;
+
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.innerHTML = `
+        <div class="modal" style="max-width: 450px;">
+          <div class="modal-header">
+            <div class="modal-title">确认归还</div>
+            <button class="modal-close"><i data-lucide="x"></i></button>
+          </div>
+          <div class="modal-body">
+            <div style="background: #f9fafb; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+              <div style="font-size: 12px; color: #9ca3af; margin-bottom: 4px;">图书名称</div>
+              <div style="font-size: 14px; font-weight: 600; color: #1f2937;">${title}</div>
+            </div>
+            
+            <div style="margin-bottom: 16px;">
+              <label class="form-label">归还方式</label>
+              <select class="form-input" id="returnType">
+                <option value="cabinet">自助归还柜</option>
+                <option value="counter">服务台</option>
+                <option value="other">其他</option>
+              </select>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <label class="form-label">图书状态</label>
+              <div style="display: flex; gap: 8px;">
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <input type="radio" name="condition" value="good" checked>
+                  <span style="font-size: 13px;">完好</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <input type="radio" name="condition" value="damaged">
+                  <span style="font-size: 13px;">有损伤</span>
+                </label>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <label class="form-label">备注（可选）</label>
+              <textarea class="form-textarea" id="returnRemark" placeholder="如有破损或其他情况，请说明" style="min-height: 80px;"></textarea>
+            </div>
+
+            <div style="background: #f0f4ff; border-left: 3px solid #3b82f6; padding: 12px; border-radius: 4px; font-size: 12px; color: #1f2937;">
+              <strong>💡 提示：</strong>请确认图书已放入自助归还柜或交给服务台。系统将自动处理，归还成功后会通过短信通知您。
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">取消</button>
+            <button class="btn btn-primary" id="confirmReturnBtn">确认归还</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      lucide.createIcons();
+
+      modal.querySelector('.modal-close').addEventListener('click', () => modal.remove());
+      modal.querySelector('#confirmReturnBtn').addEventListener('click', () => {
+        const returnType = modal.querySelector('#returnType').value;
+        const condition = modal.querySelector('input[name="condition"]:checked').value;
+        const remark = modal.querySelector('#returnRemark').value;
+
+        record.return_status = 'pending';
+        record.actual_return_date = new Date().toISOString();
+        record.borrow_status = 'returned';
+        record.return_type = returnType;
+
+        modal.remove();
+
+        // 显示成功提示
+        showSuccessMessage(`✓ 图书《${title}》已记录归还\n系统正在处理，请耐心等待确认。`);
+        
+        setTimeout(() => {
+          renderReturnBooks();
+        }, 300);
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.remove();
+      });
+    };
+
+    window.queryStatus = function(borrowId) {
+      const record = borrowRecords.find(r => r.borrow_id === borrowId);
+      if (!record) return;
+
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      
+      const statusText = record.return_status === 'pending' ? '处理中...' : '已完成';
+      const statusColor = record.return_status === 'pending' ? '#3b82f6' : '#10b981';
+
+      modal.innerHTML = `
+        <div class="modal" style="max-width: 400px;">
+          <div class="modal-header">
+            <div class="modal-title">归还状态查询</div>
+            <button class="modal-close"><i data-lucide="x"></i></button>
+          </div>
+          <div class="modal-body">
+            <div style="text-align: center; padding: 20px;">
+              <div style="width: 60px; height: 60px; border-radius: 50%; background: ${statusColor}; opacity: 0.1; margin: 0 auto 16px;"></div>
+              <div style="font-size: 16px; font-weight: 600; color: ${statusColor}; margin-bottom: 8px;">${statusText}</div>
+              <div style="font-size: 12px; color: #9ca3af; margin-bottom: 20px;">
+                ${record.return_status === 'pending' ? '系统正在处理您的归还申请，通常需要1-2小时。' : '您的图书已成功归还，感谢您的使用！'}
+              </div>
+            </div>
+            
+            <div style="background: #f9fafb; padding: 12px; border-radius: 8px; border-left: 3px solid #d1d5db;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-size: 12px; color: #9ca3af;">图书名称：</span>
+                <span style="font-size: 12px; color: #374151; font-weight: 500;">${record.title}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-size: 12px; color: #9ca3af;">应还日期：</span>
+                <span style="font-size: 12px; color: #374151; font-weight: 500;">${new Date(record.return_date).toLocaleDateString('zh-CN')}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="font-size: 12px; color: #9ca3af;">归还时间：</span>
+                <span style="font-size: 12px; color: #374151; font-weight: 500;">${new Date(record.actual_return_date).toLocaleDateString('zh-CN')}</span>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      lucide.createIcons();
+
+      modal.querySelector('.modal-close').addEventListener('click', () => modal.remove());
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.remove();
+      });
+    };
+
+    function showSuccessMessage(msg) {
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: white;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 16px 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        font-size: 13px;
+        color: #374151;
+        white-space: pre-line;
+        line-height: 1.5;
+        animation: slideInRight 0.3s ease;
+        z-index: 2000;
+      `;
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.animation = 'slideOutRight 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideInRight {
+        from { transform: translateX(400px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(400px); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+
+    function renderBorrows() {
+      const tbody = document.getElementById('borrowsTableBody');
+      const currentFilter = document.querySelector('.filter-btn.active').dataset.filter;
+      tbody.innerHTML = '';
+
+      let filtered = borrowRecords;
+      if (currentFilter === 'borrowing') {
+        filtered = borrowRecords.filter(r => r.borrow_status === 'borrowing');
+      } else if (currentFilter === 'returned') {
+        filtered = borrowRecords.filter(r => r.borrow_status === 'returned');
+      }
+
+      if (filtered.length === 0) {
+        document.getElementById('borrowsEmpty').style.display = 'block';
+        document.getElementById('borrowsTable').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('borrowsEmpty').style.display = 'none';
+      document.getElementById('borrowsTable').style.display = 'table';
+
+      // 检查是否有逾期
+      const overdue = borrowRecords.filter(r => {
+        if (r.borrow_status === 'returned') return false;
+        return new Date() > new Date(r.return_date);
+      });
+
+      if (overdue.length > 0) {
+        document.getElementById('overdueAlert').style.display = 'flex';
+        document.getElementById('overdueCount').textContent = overdue.length;
+      } else {
+        document.getElementById('overdueAlert').style.display = 'none';
+      }
+
+      filtered.forEach(record => {
+        const tr = document.createElement('tr');
+        
+        // 检查是否逾期
+        const isOverdue = record.borrow_status === 'borrowing' && new Date() > new Date(record.return_date);
+        const rowClass = isOverdue ? 'row-overdue' : '';
+        tr.className = rowClass;
+
+        let statusBadge = '';
+        if (record.borrow_status === 'borrowing') {
+          if (isOverdue) {
+            const days = Math.floor((new Date() - new Date(record.return_date)) / (24 * 60 * 60 * 1000));
+            statusBadge = `<span class="status-badge status-overdue">逾期 ${days} 天</span>`;
+          } else {
+            statusBadge = '<span class="status-badge status-borrowing">借阅中</span>';
+          }
+        } else {
+          statusBadge = '<span class="status-badge status-returned">已归还</span>';
+        }
+
+        const overdueWarning = isOverdue ? '<div class="overdue-warning">请尽快归还以避免罚款</div>' : '';
+
+        tr.innerHTML = `
+          <td>${record.title}</td>
+          <td>${record.author}</td>
+          <td>${new Date(record.borrow_date).toLocaleDateString('zh-CN')}</td>
+          <td>${new Date(record.return_date).toLocaleDateString('zh-CN')}</td>
+          <td>${record.actual_return_date ? new Date(record.actual_return_date).toLocaleDateString('zh-CN') : '-'}</td>
+          <td>
+            ${statusBadge}
+            ${overdueWarning}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+    }
+
+    function showAnnounceDetail(announce) {
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.innerHTML = `
+        <div class="modal">
+          <div class="modal-header">
+            <div class="modal-title">${announce.announce_title}</div>
+            <button class="modal-close"><i data-lucide="x"></i></button>
+          </div>
+          <div class="modal-body">
+            <div style="display: flex; gap: 16px; margin-bottom: 16px; font-size: 12px; color: #9ca3af;">
+              <span>📅 ${new Date(announce.start_time).toLocaleDateString('zh-CN')}</span>
+              <span>👤 发布者：${announce.publisher}</span>
+              ${announce.is_top ? '<span style="color: #fbbf24;">📌 置顶公告</span>' : ''}
+            </div>
+            <div style="background: #f9fafb; padding: 16px; border-radius: 8px; line-height: 1.6; color: #374151; white-space: pre-wrap;">
+              ${announce.announce_content}
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      lucide.createIcons();
+
+      modal.querySelector('.modal-close').addEventListener('click', () => modal.remove());
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.remove();
+      });
+    }
+
+    // 标签页切换
+    document.querySelectorAll('.tab-item').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        
+        tab.classList.add('active');
+        const tabName = tab.dataset.tab;
+        document.getElementById(tabName + 'Tab').classList.add('active');
+
+        if (tabName === 'borrows') {
+          renderBorrows();
+        } else if (tabName === 'return') {
+          renderReturnBooks();
+        }
+      });
+    });
+
+    // 借阅记录筛选
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderBorrows();
+      });
+    });
+
+    // 修改密码
+    document.getElementById('changePwdBtn').addEventListener('click', () => {
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.innerHTML = `
+        <div class="modal" style="max-width: 400px;">
+          <div class="modal-header">
+            <div class="modal-title">修改密码</div>
+            <button class="modal-close"><i data-lucide="x"></i></button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label">原密码</label>
+              <input type="password" class="form-input" id="oldPwd" placeholder="输入原密码">
+            </div>
+            <div class="form-group">
+              <label class="form-label">新密码</label>
+              <input type="password" class="form-input" id="newPwd" placeholder="输入新密码" onkeyup="checkPasswordStrength(this.value)">
+              <div class="password-strength" id="pwdStrength"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">确认新密码</label>
+              <input type="password" class="form-input" id="confirmPwd" placeholder="确认新密码">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">取消</button>
+            <button class="btn btn-primary" id="confirmChangePwdBtn">修改</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      lucide.createIcons();
+
+      modal.querySelector('.modal-close').addEventListener('click', () => modal.remove());
+      modal.querySelector('#confirmChangePwdBtn').addEventListener('click', () => {
+        const oldPwd = modal.querySelector('#oldPwd').value;
+        const newPwd = modal.querySelector('#newPwd').value;
+        const confirmPwd = modal.querySelector('#confirmPwd').value;
+
+        if (!oldPwd || !newPwd || !confirmPwd) {
+          alert('请填写所有字段');
+          return;
+        }
+
+        if (newPwd !== confirmPwd) {
+          alert('两次输入的新密码不一致');
+          return;
+        }
+
+        if (newPwd.length < 6) {
+          alert('新密码长度至少为6位');
+          return;
+        }
+
+        // 验证原密码（演示用，实际需连接后端）
+        if (oldPwd === '123456' || oldPwd === 'password') {
+          alert('✓ 密码修改成功！\n为了安全起见，请重新登录。');
+          modal.remove();
+          // 退出登录
+          setTimeout(() => {
+            document.getElementById('logoutBtn').click();
+          }, 500);
+        } else {
+          alert('原密码不正确');
+        }
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.remove();
+      });
+    });
+
+    window.checkPasswordStrength = function(pwd) {
+      const strengthEl = document.getElementById('pwdStrength');
+      if (!strengthEl) return;
+
+      if (!pwd) {
+        strengthEl.innerHTML = '';
+        return;
+      }
+
+      let strength = 0;
+      if (pwd.length >= 6) strength++;
+      if (pwd.length >= 8) strength++;
+      if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) strength++;
+      if (/[0-9]/.test(pwd)) strength++;
+      if (/[^a-zA-Z0-9]/.test(pwd)) strength++;
+
+      let text = '密码强度：';
+      let className = '';
+
+      if (strength <= 2) {
+        text += '弱';
+        className = 'strength-weak';
+      } else if (strength <= 3) {
+        text += '中';
+        className = 'strength-medium';
+      } else {
+        text += '强';
+        className = 'strength-strong';
+      }
+
+      strengthEl.textContent = text;
+      strengthEl.className = 'password-strength ' + className;
+    };
+
+    // 退出登录
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      const confirmed = confirm('确定要退出登录吗？');
+      if (confirmed) {
+        alert('您已成功退出登录\n（这是演示界面，实际会返回登录页面）');
+      }
+    });
+
+    // 初始化
+    initPage();
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9eea3a6393c3efb4',t:'MTc3NjU4NDA4MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
